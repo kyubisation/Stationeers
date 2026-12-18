@@ -1,0 +1,21 @@
+alias Self db
+alias GasSensor d0
+alias AirVent d1
+
+alias RoomPressure r0
+
+define MinPressure 55
+
+loop:
+# Read current atmosphere details
+l RoomPressure GasSensor Pressure
+blt RoomPressure MinPressure activateVent
+
+s AirVent On 0
+j loop
+
+activateVent:
+# Set Air Vent to outward mode
+s AirVent Mode 0
+s AirVent On 1
+j loop

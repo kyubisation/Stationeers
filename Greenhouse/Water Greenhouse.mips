@@ -1,0 +1,33 @@
+alias Self db
+alias PipeAnalyzerBuffer d0
+alias PipeAnalyzerTray d1
+alias VolumePumpBuffer d2
+alias VolumePumpTray d3
+
+alias CurrentVolumeOfLiquid r0
+
+define MaxVolumeOfLiquidBuffer 100 # kPa
+define MaxVolumeOfLiquidTray 10 # kPa
+
+loop:
+l CurrentVolumeOfLiquid PipeAnalyzerBuffer VolumeOfLiquid
+bgt CurrentVolumeOfLiquid MaxVolumeOfLiquidBuffer stopFillingBuffer
+
+s VolumePumpBuffer On 1
+s VolumePumpBuffer Setting 10
+j loop
+
+stopFillingBuffer:
+s VolumePumpBuffer On 0
+
+l CurrentVolumeOfLiquid PipeAnalyzerTray VolumeOfLiquid
+bgt CurrentVolumeOfLiquid MaxVolumeOfLiquidTray stopFillingTray
+
+s VolumePumpTray On 1
+s VolumePumpTray Setting 10
+j loop
+
+stopFillingTray:
+s VolumePumpTray On 0
+
+j loop

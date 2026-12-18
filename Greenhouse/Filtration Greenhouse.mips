@@ -1,0 +1,41 @@
+alias Self db
+alias AirVent d0
+alias GasSensor d1
+
+alias CurrentPressure r0
+alias Co2Ratio r1
+alias FilterQuantity r2
+
+define MaxPressure 95 # KPa
+define MinCo2Ratio 0.95 # KPa
+define MaxCo2Ratio 0.98 # KPa
+
+loop:
+l CurrentPressure GasSensor Pressure
+bgt CurrentPressure MaxPressure activateVent
+
+s AirVent On 0
+j roomFilter
+
+activateVent:
+# Set Air Vent to inward mode
+s AirVent Mode 1
+s AirVent On 1
+
+roomFilter:
+ls FilterQuantity Self 0 Quantity
+beq FilterQuantity 0 deactivateFiltration
+ls FilterQuantity Self 1 Quantity
+beq FilterQuantity 0 deactivateFiltration
+
+l Co2Ratio Self RatioCarbonDioxideInput
+blt Co2Ratio MinCo2Ratio activateFiltration
+bgt Co2Ratio MaxCo2Ratio deactivateFiltration
+
+deactivateFiltration:
+s Self Mode 0
+j loop
+
+activateFiltration:
+s Self Mode 1
+j loop
